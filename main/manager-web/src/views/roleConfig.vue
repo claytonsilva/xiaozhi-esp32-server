@@ -1090,7 +1090,7 @@ export default {
                 model.type,
                 data.data.map((item) => ({
                   value: item.id,
-                  label: item.modelName,
+                  label: this.$dbt('model', item.id, item.modelName),
                   isHidden: false,
                 }))
               );
@@ -1110,7 +1110,7 @@ export default {
               data.data.forEach((item) => {
                 LLMdata.push({
                   value: item.id,
-                  label: item.modelName,
+                  label: this.$dbt('model', item.id, item.modelName),
                   isHidden: false,
                 });
                 this.llmModeTypeMap.set(item.id, item.type);
@@ -1212,7 +1212,7 @@ export default {
       });
       const languageOptions = Array.from(allLanguages).map((language) => ({
         value: language,
-        label: language
+        label: this.$dbt('dict', `LANGUAGE.${language}`, language)
       }));
       const languageExists = (language) => language
         && languageOptions.some((option) => option.value === language);
@@ -1258,6 +1258,9 @@ export default {
         voiceId: voice?.id || preferredVoiceId || "",
         voiceDetails,
         languageOptions,
+        // Voice names (ai_tts_voice.name) are left untranslated on purpose:
+        // the ~230 rows are mostly vendor-given proper names (e.g. "龙小淳-知性积极女"),
+        // not generic labels, so there's no stable i18n override for them.
         voiceOptions: filteredVoices.map((item) => ({
           value: item.id,
           label: item.name,

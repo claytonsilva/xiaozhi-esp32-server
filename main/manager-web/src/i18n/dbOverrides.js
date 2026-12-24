@@ -19,6 +19,9 @@
 //                (field labels are generic and repeat across providers, so we
 //                 key by the label text — one entry covers every provider)
 //   dict      -> "<DICT_TYPE>.<dict_value>"       (e.g. "FIRMWARE_TYPE.esp-box-3")
+//                also used for the "LANGUAGE.<raw_token>" pseudo-dict, which
+//                translates the individual language tokens found in
+//                ai_tts_voice.languages (e.g. "LANGUAGE.英语")
 //   param     -> sys_params.param_code            (e.g. "server.name")
 //
 // NOTE on provider: provider_code 'doubao', 'tencent', 'aliyun', 'openai'
@@ -352,6 +355,14 @@ const overrides = {
       'MOBILE_AREA.+254': 'Kenya',
       'MOBILE_AREA.+255': 'Tanzania',
       'MOBILE_AREA.+7': 'Kazakhstan',
+      'LANGUAGE.普通话': 'Mandarin',
+      'LANGUAGE.英语': 'English',
+      'LANGUAGE.粤语': 'Cantonese',
+      'LANGUAGE.韩语': 'Korean',
+      'LANGUAGE.日语': 'Japanese',
+      'LANGUAGE.印尼语': 'Indonesian',
+      'LANGUAGE.西班牙语': 'Spanish',
+      'LANGUAGE.墨西哥西班牙语': 'Mexican Spanish',
     },
     param: {
       'aliyun.sms.access_key_id': 'Alibaba Cloud access_key',
@@ -689,6 +700,14 @@ const overrides = {
       'MOBILE_AREA.+254': 'Quênia',
       'MOBILE_AREA.+255': 'Tanzânia',
       'MOBILE_AREA.+7': 'Cazaquistão',
+      'LANGUAGE.普通话': 'Mandarim',
+      'LANGUAGE.英语': 'Inglês',
+      'LANGUAGE.粤语': 'Cantonês',
+      'LANGUAGE.韩语': 'Coreano',
+      'LANGUAGE.日语': 'Japonês',
+      'LANGUAGE.印尼语': 'Indonésio',
+      'LANGUAGE.西班牙语': 'Espanhol',
+      'LANGUAGE.墨西哥西班牙语': 'Espanhol mexicano',
     },
     param: {
       'aliyun.sms.access_key_id': 'access_key da Alibaba Cloud',
