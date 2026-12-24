@@ -1440,18 +1440,23 @@ export default {
       }
     },
     parsePluginFields(fields) {
+      let parsedFields;
       if (Array.isArray(fields)) {
-        return fields;
+        parsedFields = fields;
+      } else if (typeof fields !== "string" || !fields.trim()) {
+        parsedFields = [];
+      } else {
+        try {
+          const parsed = JSON.parse(fields);
+          parsedFields = Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          parsedFields = [];
+        }
       }
-      if (typeof fields !== "string" || !fields.trim()) {
-        return [];
-      }
-      try {
-        const parsed = JSON.parse(fields);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (error) {
-        return [];
-      }
+      return parsedFields.map((f) => ({
+        ...f,
+        label: this.$dbt('field', f.label, f.label),
+      }));
     },
     fetchAllFunctions(options = {}) {
       if (this.pluginMetadataReady) {
