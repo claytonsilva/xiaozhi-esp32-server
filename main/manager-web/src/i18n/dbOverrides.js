@@ -19,6 +19,9 @@
 //                (field labels are generic and repeat across providers, so we
 //                 key by the label text — one entry covers every provider)
 //   dict      -> "<DICT_TYPE>.<dict_value>"       (e.g. "FIRMWARE_TYPE.esp-box-3")
+//                also used for the "DICT_TYPE_NAME.<dict_type>" pseudo-dict,
+//                which translates the dictionary TYPE's own display name
+//                (sys_dict_type.dict_name, e.g. "DICT_TYPE_NAME.FIRMWARE_TYPE")
 //   param     -> sys_params.param_code            (e.g. "server.name")
 //
 // NOTE on provider: provider_code 'doubao', 'tencent', 'aliyun', 'openai'
@@ -352,6 +355,8 @@ const overrides = {
       'MOBILE_AREA.+254': 'Kenya',
       'MOBILE_AREA.+255': 'Tanzania',
       'MOBILE_AREA.+7': 'Kazakhstan',
+      'DICT_TYPE_NAME.FIRMWARE_TYPE': 'Firmware Type',
+      'DICT_TYPE_NAME.MOBILE_AREA': 'Mobile Area Code',
     },
     param: {
       'aliyun.sms.access_key_id': 'Alibaba Cloud access_key',
@@ -689,6 +694,8 @@ const overrides = {
       'MOBILE_AREA.+254': 'Quênia',
       'MOBILE_AREA.+255': 'Tanzânia',
       'MOBILE_AREA.+7': 'Cazaquistão',
+      'DICT_TYPE_NAME.FIRMWARE_TYPE': 'Tipo de Firmware',
+      'DICT_TYPE_NAME.MOBILE_AREA': 'Código de Área do Celular',
     },
     param: {
       'aliyun.sms.access_key_id': 'access_key da Alibaba Cloud',

@@ -35,7 +35,7 @@
                   <el-checkbox :label="item.dictName" :key="item.id">
                   </el-checkbox>
                   <div class="dict-type-item-content" @click="handleDictTypeRowClick(item)">
-                    <span class="dict-type-name">{{item.dictName}}</span>
+                    <span class="dict-type-name">{{ dictTypeName(item) }}</span>
                     <el-button class="dict-type-edit-btn" type="text" icon="el-icon-edit" size="mini" @click.stop="editDictType(item)"/>
                   </div>
                 </div>
@@ -50,6 +50,9 @@
               @size-change="handlePageSizeChange" @page-change="goToPage">
               <template slot="selection" slot-scope="scope">
                 <el-checkbox v-model="scope.row.selected"></el-checkbox>
+              </template>
+              <template slot="dictLabel" slot-scope="scope">
+                {{ dictDataLabel(scope.row) }}
               </template>
               <template slot="operations" slot-scope="scope">
                 <el-button type="text" size="mini" @click="editDictData(scope.row)">
@@ -177,6 +180,14 @@ export default {
       // 部分选中时 checkAll 为 true，isIndeterminate 为 true 显示半选状态
       this.checkAll = checkedIds.length > 0;
       this.isIndeterminate = checkedIds.length > 0 && checkedIds.length < this.dictTypeList.length;
+    },
+    dictTypeName(item) {
+      if (!item) return '';
+      return this.$dbt('dict', `DICT_TYPE_NAME.${item.dictType}`, item.dictName);
+    },
+    dictDataLabel(row) {
+      if (!row || !this.selectedDictType) return row?.dictLabel || '';
+      return this.$dbt('dict', `${this.selectedDictType.dictType}.${row.dictValue}`, row.dictLabel);
     },
     initTableColumns() {
       this.tableColumns = [
