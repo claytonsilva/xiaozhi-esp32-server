@@ -98,7 +98,7 @@
                           :class="{ 'template-loading': loadingTemplate }"
                           @click="selectTemplate(template)"
                         >
-                          {{ template.agentName }}
+                          {{ $dbt('dict', `AGENT_TEMPLATE.${template.id}`, template.agentName) }}
                         </div>
                       </div>
                     </el-form-item>
@@ -326,10 +326,10 @@
                             placement="top"
                           >
                             <div slot="content">
-                              <div><strong>{{ $t("roleConfig.functionName") }}:</strong> {{ func.name }}</div>
+                              <div><strong>{{ $t("roleConfig.functionName") }}:</strong> {{ functionDisplayName(func) }}</div>
                             </div>
                             <div class="icon-dot">
-                              {{ getFunctionDisplayChar(func.name) }}
+                              {{ getFunctionDisplayChar(functionDisplayName(func)) }}
                             </div>
                           </el-tooltip>
                           <el-button
@@ -946,6 +946,7 @@ export default {
         return {
           id: pluginId,
           name: meta?.name || mapping.name || pluginId,
+          providerCode: meta?.providerCode,
           params: this.normalizeFunctionParams(mapping.paramInfo ?? mapping.params, meta?.params || {}),
           fieldsMeta: meta?.fieldsMeta || []
         };
@@ -967,6 +968,7 @@ export default {
         return {
           ...item,
           name: meta.name || item.name || item.id,
+          providerCode: meta.providerCode,
           params: this.normalizeFunctionParams(item.params, meta.params),
           fieldsMeta: meta.fieldsMeta || []
         };
@@ -1376,6 +1378,11 @@ export default {
     },
     shouldSubmitTtsLanguage() {
       return this.ttsLanguageTouched;
+    },
+
+    functionDisplayName(func) {
+      if (!func) return "";
+      return this.$dbt('provider', func.providerCode, func.name);
     },
 
     getFunctionDisplayChar(name) {
