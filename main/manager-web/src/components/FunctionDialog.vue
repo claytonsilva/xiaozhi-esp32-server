@@ -24,7 +24,7 @@
                 @click.native.stop></el-checkbox>
               <div class="func-tag" @click="handleFunctionClick(func)">
                 <div class="color-dot"></div>
-                <span>{{ func.name }}</span>
+                <span>{{ displayName(func) }}</span>
               </div>
             </div>
           </div>
@@ -49,7 +49,7 @@
                 @click.native.stop></el-checkbox>
               <div class="func-tag" @click="handleFunctionClick(func)">
                 <div class="color-dot"></div>
-                <span>{{ func.name }}</span>
+                <span>{{ displayName(func) }}</span>
               </div>
             </div>
           </div>
@@ -62,13 +62,13 @@
       <!-- 右侧：参数配置 -->
       <div class="params-column">
         <h4 v-if="currentFunction" class="column-title">
-          {{ $t('functionDialog.paramConfig') }} - {{ currentFunction.name }}
+          {{ $t('functionDialog.paramConfig') }} - {{ displayName(currentFunction) }}
         </h4>
         <div v-if="currentFunction" class="params-container">
           <el-form :model="currentFunction" class="param-form">
             <!-- 遍历 fieldsMeta，而不是 params 的 keys -->
             <div v-if="currentFunction.fieldsMeta.length == 0">
-              <el-empty :description="currentFunction.name + $t('functionDialog.noNeedToConfig')" />
+              <el-empty :description="displayName(currentFunction) + $t('functionDialog.noNeedToConfig')" />
             </div>
             <el-form-item v-for="field in currentFunction.fieldsMeta" :key="field.key" :label="field.label"
               class="param-item" :class="{ 'textarea-field': field.type === 'array' || field.type === 'json' }">
@@ -342,6 +342,13 @@ export default {
     }
   },
   methods: {
+    // Plugin display name is DB-sourced (ai_model_provider.name) and often
+    // Chinese; func.name itself stays the functional identity (checkbox
+    // value/key), so only the rendered label goes through $dbt here.
+    displayName(func) {
+      if (!func) return '';
+      return this.$dbt('provider', func.providerCode, func.name);
+    },
     /**
      * 加载功能状态
      */
@@ -460,7 +467,7 @@ export default {
         const obj = JSON.parse(text);
         this.handleParamChange(this.currentFunction, key, obj);
       } catch {
-        this.$message.error(`${this.currentFunction.name}${this.$t('functionDialog.jsonFormatError')}`);
+        this.$message.error(`${this.displayName(this.currentFunction)}${this.$t('functionDialog.jsonFormatError')}`);
       }
     },
     handleFunctionClick(func) {

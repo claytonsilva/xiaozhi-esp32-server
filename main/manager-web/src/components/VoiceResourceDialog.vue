@@ -13,7 +13,7 @@
       <el-form-item :label="$t('voiceClone.platformName')" prop="modelId">
         <el-select v-model="form.modelId" :placeholder="$t('voiceClone.platformNamePlaceholder')" filterable
           style="width: 100%" @change="handlePlatformChange">
-          <el-option v-for="model in platformList" :key="model.id" :label="model.modelName" :value="model.id">
+          <el-option v-for="model in platformList" :key="model.id" :label="$dbt('model', model.id, model.modelName)" :value="model.id">
           </el-option>
         </el-select>
       </el-form-item>

@@ -98,7 +98,7 @@
                           :class="{ 'template-loading': loadingTemplate }"
                           @click="selectTemplate(template)"
                         >
-                          {{ template.agentName }}
+                          {{ $dbt('dict', `AGENT_TEMPLATE.${template.id}`, template.agentName) }}
                         </div>
                       </div>
                     </el-form-item>
@@ -326,10 +326,10 @@
                             placement="top"
                           >
                             <div slot="content">
-                              <div><strong>{{ $t("roleConfig.functionName") }}:</strong> {{ func.name }}</div>
+                              <div><strong>{{ $t("roleConfig.functionName") }}:</strong> {{ functionDisplayName(func) }}</div>
                             </div>
                             <div class="icon-dot">
-                              {{ getFunctionDisplayChar(func.name) }}
+                              {{ getFunctionDisplayChar(functionDisplayName(func)) }}
                             </div>
                           </el-tooltip>
                           <el-button
@@ -946,6 +946,7 @@ export default {
         return {
           id: pluginId,
           name: meta?.name || mapping.name || pluginId,
+          providerCode: meta?.providerCode,
           params: this.normalizeFunctionParams(mapping.paramInfo ?? mapping.params, meta?.params || {}),
           fieldsMeta: meta?.fieldsMeta || []
         };
@@ -967,6 +968,7 @@ export default {
         return {
           ...item,
           name: meta.name || item.name || item.id,
+          providerCode: meta.providerCode,
           params: this.normalizeFunctionParams(item.params, meta.params),
           fieldsMeta: meta.fieldsMeta || []
         };
@@ -1090,7 +1092,7 @@ export default {
                 model.type,
                 data.data.map((item) => ({
                   value: item.id,
-                  label: item.modelName,
+                  label: this.$dbt('model', item.id, item.modelName),
                   isHidden: false,
                 }))
               );
@@ -1110,7 +1112,7 @@ export default {
               data.data.forEach((item) => {
                 LLMdata.push({
                   value: item.id,
-                  label: item.modelName,
+                  label: this.$dbt('model', item.id, item.modelName),
                   isHidden: false,
                 });
                 this.llmModeTypeMap.set(item.id, item.type);
@@ -1212,7 +1214,7 @@ export default {
       });
       const languageOptions = Array.from(allLanguages).map((language) => ({
         value: language,
-        label: language
+        label: this.$dbt('dict', `LANGUAGE.${language}`, language)
       }));
       const languageExists = (language) => language
         && languageOptions.some((option) => option.value === language);
@@ -1258,6 +1260,9 @@ export default {
         voiceId: voice?.id || preferredVoiceId || "",
         voiceDetails,
         languageOptions,
+        // Voice names (ai_tts_voice.name) are left untranslated on purpose:
+        // the ~230 rows are mostly vendor-given proper names (e.g. "龙小淳-知性积极女"),
+        // not generic labels, so there's no stable i18n override for them.
         voiceOptions: filteredVoices.map((item) => ({
           value: item.id,
           label: item.name,
@@ -1375,6 +1380,11 @@ export default {
       return this.ttsLanguageTouched;
     },
 
+    functionDisplayName(func) {
+      if (!func) return "";
+      return this.$dbt('provider', func.providerCode, func.name);
+    },
+
     getFunctionDisplayChar(name) {
       if (!name || name.length === 0) return "";
 
@@ -1430,18 +1440,23 @@ export default {
       }
     },
     parsePluginFields(fields) {
+      let parsedFields;
       if (Array.isArray(fields)) {
-        return fields;
+        parsedFields = fields;
+      } else if (typeof fields !== "string" || !fields.trim()) {
+        parsedFields = [];
+      } else {
+        try {
+          const parsed = JSON.parse(fields);
+          parsedFields = Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          parsedFields = [];
+        }
       }
-      if (typeof fields !== "string" || !fields.trim()) {
-        return [];
-      }
-      try {
-        const parsed = JSON.parse(fields);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (error) {
-        return [];
-      }
+      return parsedFields.map((f) => ({
+        ...f,
+        label: this.$dbt('field', f.label, f.label),
+      }));
     },
     fetchAllFunctions(options = {}) {
       if (this.pluginMetadataReady) {
