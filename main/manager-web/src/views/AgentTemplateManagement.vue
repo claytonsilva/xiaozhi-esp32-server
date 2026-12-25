@@ -41,6 +41,9 @@
               <template slot="serialNumber" slot-scope="scope">
                 <span>{{ (currentPage - 1) * pageSize + scope.$index + 1 }}</span>
               </template>
+              <template slot="agentName" slot-scope="scope">
+                {{ $dbt('dict', `AGENT_TEMPLATE.${scope.row.id}`, scope.row.agentName) }}
+              </template>
               <template slot="operations" slot-scope="scope">
                 <el-button size="mini" type="text" @click="editTemplate(scope.row)">
                   {{ $t("agentTemplateManagement.editTemplate") }}
