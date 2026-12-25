@@ -48,10 +48,13 @@
                   {{ getModelTypeLabel(scope.row.modelType) }}
                 </el-tag>
               </template>
+              <template slot="name" slot-scope="scope">
+                {{ $dbt('provider', scope.row.providerCode, scope.row.name) }}
+              </template>
               <template slot="fields" slot-scope="scope">
                 <el-popover placement="top-start" width="400" trigger="hover">
                   <div v-for="field in scope.row.fields" :key="field.key" class="field-item">
-                    <span class="field-label">{{ field.label }}:</span>
+                    <span class="field-label">{{ $dbt('field', field.label, field.label) }}:</span>
                     <span class="field-type">{{ field.type }}</span>
                     <span v-if="isSensitiveField(field.key)" class="sensitive-tag">{{ $t('common.sensitive') }}</span>
                   </div>
@@ -176,8 +179,7 @@ export default {
         {
           prop: 'name',
           label: this.$t('common.name'),
-          align: 'center',
-          formatter: (row) => this.$dbt('provider', row.providerCode, row.name)
+          align: 'center'
         },
         {
           prop: 'fields',
